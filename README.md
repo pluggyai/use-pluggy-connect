@@ -98,7 +98,9 @@ Add Pluggy Connect to my React app using the `use-pluggy-connect` npm package.
 3. Add a backend endpoint that creates the connect token. It calls
    POST https://api.pluggy.ai/auth with { clientId, clientSecret } to get an
    `apiKey`, then POST https://api.pluggy.ai/connect_token with the header
-   `X-API-KEY: <apiKey>`, and returns only the `accessToken` field.
+   `X-API-KEY: <apiKey>` and the body
+   { options: { clientUserId: <id of the signed-in user> } }, and returns only
+   the `accessToken` field. Take the user id from the session, not the request.
    Read PLUGGY_CLIENT_ID and PLUGGY_CLIENT_SECRET from server-side environment
    variables. Never send them to the browser or give them a VITE_ or
    NEXT_PUBLIC_ prefix. Require my app's own user authentication on the endpoint.
@@ -108,7 +110,9 @@ Add Pluggy Connect to my React app using the `use-pluggy-connect` npm package.
    button disabled until `ready` is true. In Next.js, start the file with 'use client'.
 5. Fetch the token from my endpoint first, and render the component only once
    the token is available.
-6. In onSuccess, send `item.id` to my backend so it can be stored for the user.
+6. In onSuccess, send `item.id` to an authenticated endpoint in my backend.
+   Do not trust that id: fetch GET https://api.pluggy.ai/items/<id> from the
+   server and store it only if its `clientUserId` is the signed-in user's id.
 
 Docs: https://docs.pluggy.ai
 ```
